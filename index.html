@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warteg Mahasiswa OS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">W</span>
+      <div>
+        <h1>Warteg Mahasiswa <span>OS</span></h1>
+        <p>Pemesanan · Kasir · Stok · Laporan</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="pesan">Pesan</button>
+      <button class="tab" data-view="kasir">Kasir <b class="badge" id="badge-kasir">0</b></button>
+      <button class="tab" data-view="stok">Stok <b class="badge warn" id="badge-stok">0</b></button>
+      <button class="tab" data-view="laporan">Laporan</button>
+    </nav>
+    <span class="net" id="net">Online</span>
+  </header>
+
+  <main>
+    <!-- 1. PESAN (pelanggan) -->
+    <section class="view active" id="view-pesan">
+      <div class="layout">
+        <div>
+          <h2 class="section-title">Pilih menu hari ini</h2>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+        <aside class="panel cart" id="cart">
+          <h2>Pesanan kamu</h2>
+          <div id="cart-items" class="cart-items"></div>
+          <label>Nama / meja
+            <input id="cust-name" type="text" maxlength="30" placeholder="contoh: Dino">
+          </label>
+          <label>No. WhatsApp (untuk notifikasi)
+            <input id="cust-wa" type="tel" inputmode="tel" maxlength="20" placeholder="contoh: 081234567890">
+          </label>
+          <div class="row2">
+            <label>Jenis
+              <select id="order-type">
+                <option value="Makan di tempat">Di tempat</option>
+                <option value="Bungkus">Bungkus</option>
+              </select>
+            </label>
+            <label>Bayar
+              <select id="pay-method">
+                <option value="QRIS">QRIS</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </label>
+          </div>
+          <div class="total"><span>Total</span><strong id="cart-total">Rp0</strong></div>
+          <button class="btn primary block" id="btn-order">Kirim Pesanan</button>
+          <p class="hint" id="cart-msg"></p>
+        </aside>
+      </div>
+
+      <div class="panel track">
+        <h2>Cek status pesanan</h2>
+        <div class="row-inline">
+          <input id="track-no" type="text" placeholder="Nomor antrian, mis. A-001">
+          <button class="btn" id="btn-track">Cek</button>
+        </div>
+        <div id="track-result" class="track-result"></div>
+      </div>
+    </section>
+
+    <!-- 2. KASIR -->
+    <section class="view" id="view-kasir">
+      <h2 class="section-title">Antrian pesanan</h2>
+      <div class="board" id="board"></div>
+    </section>
+
+    <!-- 3. STOK -->
+    <section class="view" id="view-stok">
+      <h2 class="section-title">Stok &amp; daftar menu</h2>
+      <div class="panel scroll">
+        <table class="table" id="stok-table">
+          <thead><tr>
+            <th>Menu</th><th>Harga jual</th><th>Modal</th><th>Stok</th><th>Batas min.</th><th>Aksi</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="panel add-form">
+        <h3>Tambah menu baru</h3>
+        <form id="form-add" class="row-inline wrap">
+          <input name="name" placeholder="Nama menu" required maxlength="30">
+          <input name="price" type="number" min="0" placeholder="Harga jual" required>
+          <input name="cost" type="number" min="0" placeholder="Modal" required>
+          <input name="stock" type="number" min="0" placeholder="Stok awal" required>
+          <input name="min" type="number" min="0" placeholder="Batas min." value="5" required>
+          <button class="btn primary">Tambah</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. LAPORAN -->
+    <section class="view" id="view-laporan">
+      <div class="row-inline wrap between">
+        <h2 class="section-title">Laporan harian</h2>
+        <label class="inline">Tanggal <input type="date" id="report-date"></label>
+      </div>
+      <div class="stats" id="stats"></div>
+      <div class="two">
+        <div class="panel"><h3>Menu terlaris</h3><div id="top-items"></div></div>
+        <div class="panel"><h3>Metode bayar</h3><div id="pay-split"></div></div>
+      </div>
+      <div class="panel scroll">
+        <h3>Riwayat transaksi</h3>
+        <table class="table" id="history">
+          <thead><tr><th>No</th><th>Jam</th><th>Pelanggan</th><th>Item</th><th>Bayar</th><th>Total</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="row-inline wrap">
+        <button class="btn" id="btn-csv">Unduh CSV</button>
+        <button class="btn danger" id="btn-reset">Reset data contoh</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal QRIS -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <h3 id="modal-title">Bayar dengan QRIS</h3>
+      <div class="qr-wrap"><img id="qr-img" alt="QRIS Warteg Mahasiswa" hidden><canvas id="qr-canvas" width="200" height="200"></canvas></div>
+      <p class="hint" id="qr-note">Tampilan QR contoh. Letakkan gambar QRIS asli di <code>img/qris.png</code>.</p>
+      <p class="modal-total" id="modal-total"></p>
+      <div class="row-inline">
+        <button class="btn" id="modal-cancel">Tutup</button>
+        <button class="btn primary" id="modal-ok">Tandai Lunas</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
