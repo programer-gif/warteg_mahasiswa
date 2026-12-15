@@ -105,7 +105,8 @@
     var msg = 'Halo ' + o.name + ', pesanan *' + o.no + '* di Warteg Mahasiswa ' + WA_TEXT[o.status] +
       '\n\n' + o.items.map(function (i) { return i.qty + 'x ' + i.name; }).join('\n') +
       '\nTotal: ' + rp(o.total) + (o.paid ? ' (Lunas)' : ' (Belum bayar)');
-    window.open('https://wa.me/' + o.wa + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    // buka aplikasi WhatsApp langsung (tanpa tab baru), jadi cukup login sekali di aplikasinya
+    window.location.href = 'whatsapp://send?phone=' + o.wa + '&text=' + encodeURIComponent(msg);
   }
 
   // ---------- Tab & login ----------
